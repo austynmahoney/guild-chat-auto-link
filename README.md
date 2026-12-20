@@ -47,6 +47,16 @@ Built for WoW Forever; set `WOWHEAD_VERSION` for other game versions.
 | `WEBHOOK_URL` | no | Post through this webhook instead of replying. |
 | `OUTPUT_CHANNEL_ID` | no | Post in this other channel instead, with a link back to the message. |
 | `MAX_ITEMS_PER_MESSAGE` | no | Default 5. |
+| `ITEM_SEARCH_PROVIDER` | no | `wowhead` (default) or `blizzard` for Battle.net search. |
+| `BLIZZARD_CLIENT_ID` | for Blizzard search | Battle.net API application client ID. |
+| `BLIZZARD_CLIENT_SECRET` | for Blizzard search | Battle.net API application client secret. |
+| `BLIZZARD_REGION` | no | Battle.net region, default `us`. |
+| `BLIZZARD_NAMESPACE` | no | Static item namespace, default `static-us`. |
+
+Wowhead search is the default and does not require Blizzard credentials. It may
+be blocked by Wowhead's CloudFront WAF on some cloud hosts. Set
+`ITEM_SEARCH_PROVIDER=blizzard` to use Battle.net search and configure the
+Blizzard credentials above.
 
 ### Battle.net-linked channels
 
@@ -88,12 +98,18 @@ services:
       - /path/on/server/guild-chat-auto-link:/app
     environment:
       DISCORD_TOKEN: "paste-token-here"
+      ITEM_SEARCH_PROVIDER: wowhead
       CHANNEL_IDS: "paste-channel-id-here"
       WEBHOOK_URL: "paste-webhook-url-here"
       WOWHEAD_VERSION: forever
       PYTHONUNBUFFERED: "1"
     command: sh -c "pip install -q -r requirements.txt && python bot.py"
 ```
+
+To use Blizzard search instead, set `ITEM_SEARCH_PROVIDER` to `blizzard`, add
+the client ID and secret to the environment, and set `BLIZZARD_REGION` and
+`BLIZZARD_NAMESPACE` to match the region you want to search. The defaults (`us`
+and `static-us`) target the US; for example, use `eu` and `static-eu` for EU.
 
 `WEBHOOK_URL` is for a Battle.net-linked channel. Swap it for
 `OUTPUT_CHANNEL_ID` to post in another channel, or remove it for an ordinary
@@ -104,14 +120,19 @@ reloads `bot.py`.
 
 ## Test without Discord
 
+The default test provider is Wowhead and does not need Blizzard credentials.
+To use Blizzard, set `ITEM_SEARCH_PROVIDER=blizzard`,
+`BLIZZARD_CLIENT_ID`, and `BLIZZARD_CLIENT_SECRET` in your shell first. Test
+mode does not load `.env`.
+
 ```sh
 uv run --with aiohttp bot.py --test "Chris: [Murloc Scale Belt] [lol]"
 ```
 
 ## Notes
 
-Item data comes from Wowhead's search-suggestion and tooltip endpoints, which
-are not an official API and may change.
+Item names come from the selected search provider. Tooltip and embed data come
+from Wowhead endpoints.
 
 ## License
 
