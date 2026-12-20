@@ -83,6 +83,23 @@ cp .env.example .env   # fill in the values
 docker compose up -d --build
 ```
 
+### Native Linux
+
+For a host-managed process instead of Docker, create a virtual environment,
+install the dependencies, and copy the example configuration:
+
+```sh
+python3 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env   # fill in the values
+chmod +x restart.sh
+./restart.sh
+```
+
+`restart.sh` loads `.env`, validates the selected search provider, stops an
+existing `bot.py` process for this repository directory, and starts the bot
+through `venv/bin/python`. Its output is written to `bot.log`.
+
 ### Portainer / TrueNAS (no build step)
 
 Copy `bot.py` and `requirements.txt` to a folder on the server, then add a
